@@ -17,7 +17,11 @@ if [ "$major" -lt 22 ]; then
 fi
 
 echo "Preparando SIF Mapa en $APP"
-npm ci
+npm install --no-audit --no-fund
 npm run build
-chmod -R a+rX "$APP"
+if [ -n "${SUDO_USER:-}" ]; then
+  chown -R "$SUDO_USER:$SUDO_USER" "$APP"
+else
+  chmod -R a+rX "$APP"
+fi
 echo "Listo. Abrí SIF Mapa desde el menú de aplicaciones."
