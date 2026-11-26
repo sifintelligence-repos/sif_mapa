@@ -16,7 +16,8 @@ if [ "$major" -lt 22 ]; then
   exit 1
 fi
 
-echo "Instalando SIF Mapa en $APP"
+echo "Preparando SIF Mapa en $APP"
 npm ci
 npm run build
+chmod -R a+rX "$APP"
 echo "Listo. Abrí SIF Mapa desde el menú de aplicaciones."

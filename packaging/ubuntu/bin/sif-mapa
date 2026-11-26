@@ -1,14 +1,29 @@
 #!/bin/sh
-set -eu
+set -u
 APP=/opt/sif-mapa
 PORT=4173
 URL="http://127.0.0.1:${PORT}/"
+LOG="${HOME}/.local/share/sif-mapa/sif-mapa.log"
+mkdir -p "${HOME}/.local/share/sif-mapa"
+
+pause() {
+  echo
+  echo "Presioná Enter para cerrar."
+  read _ || true
+}
 
 if [ ! -x "$APP/node_modules/.bin/vite" ]; then
-  if [ -z "${SIF_MAPA_SETUP_UI:-}" ] && command -v x-terminal-emulator >/dev/null 2>&1; then
-    SIF_MAPA_SETUP_UI=1 x-terminal-emulator -e sif-mapa-setup
+  echo "Primera vez: preparando SIF Mapa. Puede tardar unos minutos."
+  if [ -w "$APP" ]; then
+    sif-mapa-setup || {
+      pause
+      exit 1
+    }
   else
-    sif-mapa-setup
+    sudo env "PATH=/usr/bin:/bin:/snap/bin:${PATH}" sif-mapa-setup || {
+      pause
+      exit 1
+    }
   fi
 fi
 
@@ -17,9 +32,8 @@ up() {
 }
 
 if ! up; then
-  mkdir -p "$HOME/.local/share/sif-mapa"
   cd "$APP"
-  nohup npm run preview -- --host 127.0.0.1 --port "$PORT" >"$HOME/.local/share/sif-mapa/sif-mapa.log" 2>&1 &
+  nohup npm run preview -- --host 127.0.0.1 --port "$PORT" >"$LOG" 2>&1 &
   i=0
   while [ "$i" -lt 80 ]; do
     if up; then
@@ -31,12 +45,13 @@ if ! up; then
 fi
 
 if ! up; then
-  echo "SIF Mapa no arrancó. Revisá $HOME/.local/share/sif-mapa/sif-mapa.log"
+  echo "SIF Mapa no arrancó. Últimas líneas:"
+  tail -n 40 "$LOG" 2>/dev/null || true
+  pause
   exit 1
 fi
 
 if command -v xdg-open >/dev/null 2>&1; then
   xdg-open "$URL" >/dev/null 2>&1 || true
-else
-  echo "SIF Mapa en $URL"
 fi
+echo "SIF Mapa está abierto. Podés cerrar esta ventana."
