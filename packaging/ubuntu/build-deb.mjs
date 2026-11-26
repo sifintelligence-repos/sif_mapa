@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../..");
-const version = "1.0.3";
+const version = "1.0.4";
 const stage = join(here, ".stage");
 const outDir = join(root, "public/downloads");
 const debName = `sif-mapa_${version}_all.deb`;

@@ -378,7 +378,7 @@ export function NetworkMap() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d", { alpha: false });
+    const ctx = canvas.getContext("2d", { alpha: false }) ?? canvas.getContext("2d");
     if (!ctx) return;
 
     const world = buildWorld();
@@ -722,8 +722,22 @@ export function NetworkMap() {
     };
 
     resize();
-    applyFit();
+    if (width >= 40 && height >= 40) applyFit();
     draw();
+    if (!reduce) {
+      alpha = 0.55;
+      publishPhase("asentando");
+      kick();
+    }
+    const sizeTimer = window.setInterval(() => {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 40 || rect.height < 40) return;
+      if (Math.abs(rect.width - width) < 2 && Math.abs(rect.height - height) < 2) return;
+      resize();
+      if (!userMovedCamera) applyFit();
+      if (!looping) draw();
+    }, 250);
+    const stopSizeTimer = window.setTimeout(() => window.clearInterval(sizeTimer), 8000);
 
     const localPoint = (event: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
@@ -917,6 +931,8 @@ export function NetworkMap() {
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
+      window.clearInterval(sizeTimer);
+      window.clearTimeout(stopSizeTimer);
       observer.disconnect();
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
@@ -1134,8 +1150,8 @@ export function NetworkMap() {
           ) : null}
 
           <a
-            href="/downloads/sif-mapa_1.0.3_all.deb"
-            download="sif-mapa_1.0.3_all.deb"
+            href="/downloads/sif-mapa_1.0.4_all.deb"
+            download="sif-mapa_1.0.4_all.deb"
             className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-line px-3 py-3 text-sm"
           >
             <span className="min-w-0">
