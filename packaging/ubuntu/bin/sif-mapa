@@ -1,0 +1,42 @@
+#!/bin/sh
+set -eu
+APP=/opt/sif-mapa
+PORT=4173
+URL="http://127.0.0.1:${PORT}/"
+
+if [ ! -x "$APP/node_modules/.bin/vite" ]; then
+  if [ -z "${SIF_MAPA_SETUP_UI:-}" ] && command -v x-terminal-emulator >/dev/null 2>&1; then
+    SIF_MAPA_SETUP_UI=1 x-terminal-emulator -e sif-mapa-setup
+  else
+    sif-mapa-setup
+  fi
+fi
+
+up() {
+  node -e "fetch(process.argv[1]).then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" "$URL"
+}
+
+if ! up; then
+  mkdir -p "$HOME/.local/share/sif-mapa"
+  cd "$APP"
+  nohup npm run preview -- --host 127.0.0.1 --port "$PORT" >"$HOME/.local/share/sif-mapa/sif-mapa.log" 2>&1 &
+  i=0
+  while [ "$i" -lt 80 ]; do
+    if up; then
+      break
+    fi
+    i=$((i + 1))
+    sleep 0.25
+  done
+fi
+
+if ! up; then
+  echo "SIF Mapa no arrancó. Revisá $HOME/.local/share/sif-mapa/sif-mapa.log"
+  exit 1
+fi
+
+if command -v xdg-open >/dev/null 2>&1; then
+  xdg-open "$URL" >/dev/null 2>&1 || true
+else
+  echo "SIF Mapa en $URL"
+fi

@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+APP=/opt/sif-mapa
+cd "$APP"
+
+if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
+  echo "SIF Mapa necesita Node.js 22 y npm."
+  echo "En Ubuntu: sudo snap install node --classic --channel=22"
+  exit 1
+fi
+
+major=$(node -p "process.versions.node.split('.')[0]")
+if [ "$major" -lt 22 ]; then
+  echo "Hace falta Node.js 22 o más nuevo. Ahora hay $(node -v)."
+  echo "En Ubuntu: sudo snap install node --classic --channel=22"
+  exit 1
+fi
+
+echo "Instalando SIF Mapa en $APP"
+npm ci
+npm run build
+echo "Listo. Abrí SIF Mapa desde el menú de aplicaciones."

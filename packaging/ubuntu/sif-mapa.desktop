@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=SIF Mapa
+Comment=Mapa de relaciones de Strategic Intelligence Firm
+Exec=sif-mapa
+Icon=sif-mapa
+Terminal=false
+Type=Application
+Categories=Office;Network;
+StartupNotify=true
