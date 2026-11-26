@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../..");
-const version = "1.0.2";
+const version = "1.0.3";
 const stage = join(here, ".stage");
 const outDir = join(root, "public/downloads");
 const debName = `sif-mapa_${version}_all.deb`;
@@ -43,6 +43,9 @@ for (const entry of readdirSync(join(root, "public"))) {
   if (entry === "downloads") continue;
   cpSync(join(root, "public", entry), join(opt, "public", entry), { recursive: true });
 }
+
+mkdirSync(join(opt, "packaging/ubuntu"), { recursive: true });
+cpSync(join(here, "desktop.mjs"), join(opt, "packaging/ubuntu/desktop.mjs"));
 
 mkdirSync(join(stage, "usr/bin"), { recursive: true });
 for (const bin of ["sif-mapa", "sif-mapa-setup"]) {

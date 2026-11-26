@@ -1134,14 +1134,14 @@ export function NetworkMap() {
           ) : null}
 
           <a
-            href="/downloads/sif-mapa_1.0.2_all.deb"
-            download="sif-mapa_1.0.2_all.deb"
+            href="/downloads/sif-mapa_1.0.3_all.deb"
+            download="sif-mapa_1.0.3_all.deb"
             className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-line px-3 py-3 text-sm"
           >
             <span className="min-w-0">
               <span className="block font-medium">Crear instalador Ubuntu</span>
               <span className="block text-xs text-muted">
-                Descarga el paquete .deb e instalalo con sudo apt install ./sif-mapa_1.0.2_all.deb
+                Descarga el paquete .deb. En Ubuntu se abre una ventana propia, no el navegador.
               </span>
             </span>
             <Download className="size-4 shrink-0" />

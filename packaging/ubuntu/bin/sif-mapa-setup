@@ -19,9 +19,15 @@ fi
 echo "Preparando SIF Mapa en $APP"
 npm install --no-audit --no-fund
 npm run build
+mkdir -p "$APP/desktop-shell"
+if [ ! -f "$APP/desktop-shell/package.json" ]; then
+  printf '%s\n' '{"name":"sif-mapa-desktop","private":true}' > "$APP/desktop-shell/package.json"
+fi
+npm install --prefix "$APP/desktop-shell" --no-audit --no-fund electron@33.4.11
 if [ -n "${SUDO_USER:-}" ]; then
   chown -R "$SUDO_USER:$SUDO_USER" "$APP"
 else
   chmod -R a+rX "$APP"
 fi
-echo "Listo. Abrí SIF Mapa desde el menú de aplicaciones."
+echo "Listo. Abrí SIF Mapa desde el menú de aplicaciones. No usa el navegador."
+
